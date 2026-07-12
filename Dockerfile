@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.11.14-slim-bookworm
 
 LABEL org.opencontainers.image.description="Base image for docker-iot container apps (Python 3.11 + Node.js 20 LTS)"
 LABEL org.opencontainers.image.source="https://github.com/gormantec/docker-iot-base"
