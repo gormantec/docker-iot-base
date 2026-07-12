@@ -11,7 +11,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     rm -rf /var/lib/apt/lists/*
 
 # Upgrade pip
-RUN pip install --no-cache-dir --upgrade pip
+RUN python3 -m pip install --no-cache-dir --upgrade pip
 
-# Universal docker-iot packages (compiled C extensions — cached here saves 30-60s per app build)
-RUN pip install --no-cache-dir aiomqtt aiohttp
+RUN python3 -m pip install --no-cache-dir aiomqtt aiohttp
