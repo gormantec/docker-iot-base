@@ -1,0 +1,35 @@
+name: Build Node 22 base
+
+# Only the base definition or this workflow triggers a rebuild. Application
+# code lives in docker-iot and never invalidates these layers.
+on:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile.node22
+      - .github/workflows/node22-base.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.node22
+          push: true
+          tags: ghcr.io/gormantec/docker-iot-node-base:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

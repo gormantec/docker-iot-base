@@ -1,0 +1,29 @@
+# ── docker-iot Node 22 base ──────────────────────────────────────────
+# The heavy, rarely-changing half of docker-iot. Baking it into one image
+# means the ~1.3 GB of Chromium, Docker CLI, Node and cloudflared blobs are
+# pushed to GHCR once, and an application-only rebuild uploads a few MB of
+# source instead of the whole image.
+#
+# Upstreams are pinned by digest: a tag move is a deliberate change here,
+# not a surprise 2 GB re-upload on the next docker-iot build.
+FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+
+LABEL org.opencontainers.image.description="Node 22 base for docker-iot (Chromium, Docker CLI, cloudflared)"
+LABEL org.opencontainers.image.source="https://github.com/gormantec/docker-iot-base"
+
+# chromium + playwright-core let the UX browser Lambda render the real SPA
+# inside the Swarm network. docker.io is used by ecsEngine/dockerNetwork.
+# openssh-client is for CloudShell attach across Swarm nodes.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        bash \
+        git \
+        curl \
+        openssh-client \
+        docker.io \
+        chromium \
+        fonts-liberation \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
+# cloudflared is not in stock Debian; take the binary from the official image.
+COPY --from=cloudflare/cloudflared@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254 /usr/local/bin/cloudflared /usr/local/bin/cloudflared
